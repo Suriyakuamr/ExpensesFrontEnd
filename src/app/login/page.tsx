@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Wallet, Lock, Mail } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { apiFetch, setAuth, UserDto } from "@/lib/api";
 
 export default function LoginPage() {
@@ -35,9 +35,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2.5 rounded-xl bg-indigo-600 text-white">
-            <Wallet className="w-6 h-6" />
-          </div>
+          <img src="/logo.svg" alt="ExpenseAI" className="w-11 h-11 rounded-xl shadow-sm" />
           <div>
             <h1 className="text-2xl font-bold text-slate-900">ExpenseAI</h1>
             <p className="text-sm text-slate-500">Sign in to manage your expenses</p>

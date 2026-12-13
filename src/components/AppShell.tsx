@@ -16,7 +16,6 @@ import {
   LogOut,
   Menu,
   X,
-  Wallet,
 } from "lucide-react";
 import { clearAuth, getStoredUser, getToken, UserDto } from "@/lib/api";
 
@@ -29,6 +28,14 @@ const navItems = [
   { href: "/import/history", label: "Import History", icon: History },
   { href: "/assistant", label: "AI Assistant", icon: Bot },
   { href: "/settings", label: "Settings", icon: Settings },
+];
+
+const mobileBottomTabs = [
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/expenses", label: "Expenses", icon: Receipt },
+  { href: "/categories", label: "Categories", icon: Tags },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/assistant", label: "AI", icon: Bot },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -62,28 +69,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row">
-      {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between bg-slate-900 text-white px-4 py-3 sticky top-0 z-30">
-        <div className="flex items-center gap-2 font-semibold">
-          <Wallet className="w-5 h-5 text-indigo-400" />
-          <span>ExpenseAI</span>
-        </div>
-        <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle Menu">
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+      {/* Mobile Top Bar */}
+      <header className="md:hidden flex items-center justify-between bg-slate-900 text-white px-4 py-3 sticky top-0 z-30 shadow-sm">
+        <Link href="/dashboard" className="flex items-center gap-2.5 font-semibold">
+          <img src="/logo.svg" alt="ExpenseAI" className="w-7 h-7 rounded-lg" />
+          <span className="text-base tracking-tight">ExpenseAI</span>
+        </Link>
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle Menu"
+          className="p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </header>
 
-      {/* Sidebar */}
+      {/* Sidebar (Desktop always visible; Mobile expandable drawer) */}
       <aside
         className={`${
-          mobileOpen ? "block" : "hidden"
-        } md:flex md:flex-col md:w-64 bg-slate-900 text-slate-200 shrink-0 md:min-h-screen justify-between`}
+          mobileOpen ? "fixed inset-x-0 top-[52px] bottom-16 z-40 overflow-y-auto" : "hidden"
+        } md:static md:flex md:flex-col md:w-64 bg-slate-900 text-slate-200 shrink-0 md:min-h-screen justify-between`}
       >
         <div>
-          <div className="hidden md:flex items-center gap-2.5 px-6 py-5 border-b border-slate-800">
-            <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400">
-              <Wallet className="w-5 h-5" />
-            </div>
+          <div className="hidden md:flex items-center gap-3 px-6 py-5 border-b border-slate-800">
+            <img src="/logo.svg" alt="ExpenseAI" className="w-9 h-9 rounded-xl shadow-sm" />
             <div>
               <div className="font-bold text-white leading-tight">ExpenseAI</div>
               <div className="text-xs text-slate-400">Personal Finance</div>
@@ -99,9 +108,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  className={`flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl text-sm font-medium transition ${
                     active
-                      ? "bg-indigo-600 text-white"
+                      ? "bg-indigo-600 text-white shadow-sm"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
@@ -115,7 +124,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                className={`flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl text-sm font-medium transition ${
                   pathname === "/admin"
                     ? "bg-amber-600 text-white"
                     : "text-amber-300 hover:bg-slate-800"
@@ -138,7 +147,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-300 hover:bg-slate-800 transition"
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-rose-300 hover:bg-slate-800 transition"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
@@ -147,7 +156,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">{children}</main>
+      <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8 max-w-7xl w-full mx-auto">{children}</main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 flex items-center justify-around px-1 py-1.5 shadow-lg">
+        {mobileBottomTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = pathname === tab.href;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              onClick={() => setMobileOpen(false)}
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[11px] font-medium transition min-w-[56px] ${
+                active ? "text-indigo-600 bg-indigo-50" : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <Icon className={`w-5 h-5 mb-0.5 ${active ? "text-indigo-600" : "text-slate-500"}`} />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

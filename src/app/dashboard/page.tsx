@@ -178,62 +178,78 @@ export default function DashboardPage() {
         {/* Quick Add Expense */}
         <form
           onSubmit={handleQuickAdd}
-          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"
+          className="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm"
         >
-          <div className="flex items-center gap-2 mb-3 text-sm font-semibold text-slate-700">
+          <div className="flex items-center gap-2 mb-3 text-sm font-semibold text-slate-800">
             <PlusCircle className="w-4 h-4 text-indigo-600" />
             Quick Add Expense
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <select
-              value={catId}
-              onChange={(e) => setCatId(Number(e.target.value))}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            >
-              {categories.map((c) => (
-                <option key={c.categoryId} value={c.categoryId}>
-                  {c.categoryName}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              step="0.01"
-              min="0.01"
-              required
-              placeholder="Amount (₹)"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-            <input
-              type="date"
-              required
-              value={expenseDate}
-              onChange={(e) => setExpenseDate(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Description (e.g. Bike fuel)"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            >
-              <option value="UPI">UPI</option>
-              <option value="Cash">Cash</option>
-              <option value="Card">Card</option>
-              <option value="NetBanking">NetBanking</option>
-            </select>
+            <div>
+              <label className="block md:hidden text-xs font-medium text-slate-500 mb-1">Category</label>
+              <select
+                value={catId}
+                onChange={(e) => setCatId(Number(e.target.value))}
+                className="w-full h-11 md:h-10 border border-slate-300 rounded-xl px-3 text-sm bg-white"
+              >
+                {categories.map((c) => (
+                  <option key={c.categoryId} value={c.categoryId}>
+                    {c.categoryName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block md:hidden text-xs font-medium text-slate-500 mb-1">Amount (₹)</label>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0.01"
+                required
+                placeholder="Amount (₹)"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="w-full h-11 md:h-10 border border-slate-300 rounded-xl px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block md:hidden text-xs font-medium text-slate-500 mb-1">Date</label>
+              <input
+                type="date"
+                required
+                value={expenseDate}
+                onChange={(e) => setExpenseDate(e.target.value)}
+                className="w-full h-11 md:h-10 border border-slate-300 rounded-xl px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block md:hidden text-xs font-medium text-slate-500 mb-1">Description</label>
+              <input
+                type="text"
+                placeholder="Description (e.g. Bike fuel)"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full h-11 md:h-10 border border-slate-300 rounded-xl px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block md:hidden text-xs font-medium text-slate-500 mb-1">Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className="w-full h-11 md:h-10 border border-slate-300 rounded-xl px-3 text-sm bg-white"
+              >
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="NetBanking">NetBanking</option>
+              </select>
+            </div>
             <button
               type="submit"
               disabled={saving}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50"
+              className="w-full h-11 md:h-10 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl px-4 text-sm font-semibold transition disabled:opacity-50"
             >
               {saving ? "Saving..." : "Add Expense"}
             </button>

@@ -180,8 +180,59 @@ export default function ExpensesPage() {
           />
         </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {expenses.map((e) => (
+            <div key={e.expenseId} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white"
+                    style={{ backgroundColor: e.categoryColor || "#6366f1" }}
+                  >
+                    {e.categoryName}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                    {e.paymentMethod}
+                  </span>
+                </div>
+                <div className="text-lg font-bold text-slate-900">
+                  ₹{e.amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                </div>
+              </div>
+              {e.description && (
+                <p className="text-sm text-slate-700">{e.description}</p>
+              )}
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <span className="text-xs text-slate-500">{e.expenseDate.slice(0, 10)}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => openEdit(e)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 active:bg-slate-100"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(e.expenseId)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 active:bg-rose-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+          {expenses.length === 0 && (
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-400">
+              No expenses found matching your filters.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-xs">
               <tr>
