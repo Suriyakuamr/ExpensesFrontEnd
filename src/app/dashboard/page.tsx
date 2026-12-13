@@ -111,13 +111,22 @@ export default function DashboardPage() {
     setYearly(y);
   }, [catId]);
 
+  const [loadError, setLoadError] = useState("");
+
   useEffect(() => {
-    loadData().catch(console.error);
+    loadData().catch((err) => {
+      console.error(err);
+      setLoadError(err instanceof Error ? err.message : "Failed to load dashboard data");
+    });
   }, [loadData]);
 
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!catId || !amount) return;
+    if (!catId) {
+      setMsg("Please select or create a category first.");
+      return;
+    }
+    if (!amount) return;
     setSaving(true);
     setMsg("");
     try {
@@ -159,6 +168,12 @@ export default function DashboardPage() {
             <p className="text-sm text-slate-500">Live financial summaries from your recorded transactions</p>
           </div>
         </div>
+
+        {loadError && (
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            {loadError}
+          </div>
+        )}
 
         {/* Quick Add Expense */}
         <form
