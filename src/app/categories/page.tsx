@@ -5,18 +5,12 @@ import AppShell from "@/components/AppShell";
 import { apiFetch, CategoryDto } from "@/lib/api";
 import { Plus, Pencil, Power, Trash2 } from "lucide-react";
 
-const COLORS = [
-  "#f97316", "#ef4444", "#22c55e", "#ec4899", "#3b82f6",
-  "#8b5cf6", "#eab308", "#06b6d4", "#14b8a6", "#64748b",
-];
-
 const ICONS = ["fuel", "utensils", "shopping-cart", "shopping-bag", "plane", "home", "zap", "smartphone", "wifi", "heart-pulse", "film", "graduation-cap", "sparkles", "tag"];
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("tag");
-  const [color, setColor] = useState("#6366f1");
   const [editing, setEditing] = useState<CategoryDto | null>(null);
   const [error, setError] = useState("");
 
@@ -39,7 +33,7 @@ export default function CategoriesPage() {
           body: JSON.stringify({
             categoryName: name,
             icon,
-            color,
+            color: editing.color,
             isActive: editing.isActive,
           }),
         });
@@ -47,7 +41,7 @@ export default function CategoriesPage() {
       } else {
         await apiFetch("/api/categories", {
           method: "POST",
-          body: JSON.stringify({ categoryName: name, icon, color }),
+          body: JSON.stringify({ categoryName: name, icon }),
         });
       }
       setName("");
@@ -84,7 +78,6 @@ export default function CategoriesPage() {
     setEditing(c);
     setName(c.categoryName);
     setIcon(c.icon);
-    setColor(c.color);
   };
 
   return (
@@ -100,7 +93,7 @@ export default function CategoriesPage() {
             {editing ? `Editing "${editing.categoryName}"` : "Create New Category"}
           </div>
           {error && <p className="text-xs text-rose-600">{error}</p>}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               required
@@ -118,17 +111,6 @@ export default function CategoriesPage() {
                 <option key={ic} value={ic}>{ic}</option>
               ))}
             </select>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {COLORS.map((col) => (
-                <button
-                  type="button"
-                  key={col}
-                  onClick={() => setColor(col)}
-                  className={`w-6 h-6 rounded-full border-2 ${color === col ? "border-slate-900 scale-110" : "border-transparent"}`}
-                  style={{ backgroundColor: col }}
-                />
-              ))}
-            </div>
             <div className="flex gap-2">
               <button
                 type="submit"
