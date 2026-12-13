@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { apiFetch, CategoryDto } from "@/lib/api";
-import { Plus, Pencil, Power } from "lucide-react";
+import { Plus, Pencil, Power, Trash2 } from "lucide-react";
 
 const COLORS = [
   "#f97316", "#ef4444", "#22c55e", "#ec4899", "#3b82f6",
@@ -63,6 +63,21 @@ export default function CategoriesPage() {
       body: JSON.stringify({ isActive: !c.isActive }),
     });
     await loadCategories();
+  };
+
+  const handleDelete = async (c: CategoryDto) => {
+    if (!confirm(`Delete category "${c.categoryName}"?`)) return;
+    setError("");
+    try {
+      await apiFetch(`/api/categories/${c.categoryId}`, { method: "DELETE" });
+      if (editing?.categoryId === c.categoryId) {
+        setEditing(null);
+        setName("");
+      }
+      await loadCategories();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete category");
+    }
   };
 
   const startEdit = (c: CategoryDto) => {
@@ -171,6 +186,13 @@ export default function CategoriesPage() {
                   title={c.isActive ? "Deactivate" : "Activate"}
                 >
                   <Power className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDelete(c)}
+                  className="p-2 text-slate-400 hover:text-rose-600"
+                  title="Delete"
+                >
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>
