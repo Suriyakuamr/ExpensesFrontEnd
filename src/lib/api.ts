@@ -1,4 +1,6 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5050";
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://expenses-backend-ajbqe9aecgg3bmbn.southindia-01.azurewebsites.net";
 
 export interface UserDto {
   userId: number;
