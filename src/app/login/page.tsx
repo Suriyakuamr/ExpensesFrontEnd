@@ -35,9 +35,9 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
         <div className="flex items-center gap-3 mb-6">
-          <img src="/logo.svg" alt="ExpenseAI" className="w-11 h-11 rounded-xl shadow-sm" />
+          <img src="/logo.png" alt="MyExpenses" className="w-11 h-11 rounded-xl shadow-sm" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">ExpenseAI</h1>
+            <h1 className="text-2xl font-bold text-slate-900">MyExpenses</h1>
             <p className="text-sm text-slate-500">Sign in to manage your expenses</p>
           </div>
         </div>
