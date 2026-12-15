@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
+import ExpensePieChart from "@/components/ExpensePieChart";
 import { apiFetch, CategoryDto, ExpenseDto } from "@/lib/api";
 import {
   PlusCircle,
@@ -13,15 +14,12 @@ import {
 } from "lucide-react";
 import {
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
   BarChart,
   Bar,
   XAxis,
   YAxis,
   CartesianGrid,
+  Tooltip,
   LineChart,
   Line,
 } from "recharts";
@@ -89,6 +87,7 @@ export default function DashboardPage() {
   const [paymentMethod, setPaymentMethod] = useState("UPI");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Custom date range
   const [rangeStart, setRangeStart] = useState("");
@@ -143,6 +142,7 @@ export default function DashboardPage() {
       setAmount("");
       setDescription("");
       setMsg("Expense saved!");
+      setRefreshKey((k) => k + 1);
       await loadData();
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Failed to save");
@@ -365,36 +365,7 @@ export default function DashboardPage() {
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Category Pie Chart */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-800 mb-4">Monthly Spending by Category</h2>
-            {monthly && monthly.categoryBreakdown.length > 0 ? (
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={monthly.categoryBreakdown}
-                      dataKey="total"
-                      nameKey="categoryName"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={95}
-                      label={({ name, value }) => `${name}: ₹${value}`}
-                    >
-                      {monthly.categoryBreakdown.map((c) => (
-                        <Cell key={c.categoryId} fill={c.color || "#6366f1"} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(val) => `₹${Number(val ?? 0).toLocaleString("en-IN")}`} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-72 flex items-center justify-center text-sm text-slate-400">
-                No monthly category data yet.
-              </div>
-            )}
-          </div>
+          <ExpensePieChart refreshKey={refreshKey} />
 
           {/* Monthly Bar Chart (Yearly Breakdown) */}
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
