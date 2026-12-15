@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
+import ExpensePieChart from "@/components/ExpensePieChart";
 import { apiFetch, CategoryDto, ExpenseDto } from "@/lib/api";
 import {
   ResponsiveContainer,
@@ -13,9 +14,6 @@ import {
   Tooltip,
   LineChart,
   Line,
-  PieChart,
-  Pie,
-  Cell,
 } from "recharts";
 
 interface CategoryAnalytics {
@@ -90,30 +88,7 @@ export default function AnalyticsPage() {
 
         {/* All Categories Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-800 mb-3">All Categories Distribution</h2>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={categories.filter((c) => c.totalSpent > 0)}
-                    dataKey="totalSpent"
-                    nameKey="categoryName"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={85}
-                  >
-                    {categories
-                      .filter((c) => c.totalSpent > 0)
-                      .map((c) => (
-                        <Cell key={c.categoryId} fill={c.color} />
-                      ))}
-                  </Pie>
-                  <Tooltip formatter={(val) => `₹${Number(val ?? 0).toLocaleString("en-IN")}`} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+          <ExpensePieChart />
 
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm overflow-y-auto max-h-80">
             <h2 className="text-base font-semibold text-slate-800 mb-3">Category Totals</h2>
