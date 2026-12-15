@@ -80,8 +80,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Minimal Mobile Brand Strip (no hard-to-reach hamburger menu) */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200/80">
         <Link href="/dashboard" className="flex items-center gap-2.5 font-bold text-slate-900">
-          <img src="/logo.svg" alt="ExpenseAI" className="w-7 h-7 rounded-lg shadow-xs" />
-          <span className="text-base tracking-tight">ExpenseAI</span>
+          <img src="/logo.png" alt="MyExpenses" className="w-7 h-7 rounded-lg" />
+          <span className="text-base tracking-tight">MyExpenses</span>
         </Link>
         <Link
           href="/settings"
@@ -98,9 +98,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex md:flex-col md:w-64 bg-slate-900 text-slate-200 shrink-0 md:min-h-screen justify-between">
         <div>
           <div className="flex items-center gap-3 px-6 py-5 border-b border-slate-800">
-            <img src="/logo.svg" alt="ExpenseAI" className="w-9 h-9 rounded-xl shadow-sm" />
+            <img src="/logo.png" alt="MyExpenses" className="w-9 h-9 rounded-xl bg-white p-0.5 shadow-sm" />
             <div>
-              <div className="font-bold text-white leading-tight">ExpenseAI</div>
+              <div className="font-bold text-white leading-tight">MyExpenses</div>
               <div className="text-xs text-slate-400">Personal Finance</div>
             </div>
           </div>

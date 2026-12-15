@@ -1,13 +1,13 @@
 {
-  "name": "ExpenseAI — Personal Expense Tracker",
-  "short_name": "ExpenseAI",
+  "name": "MyExpenses — Personal Expense Tracker",
+  "short_name": "MyExpenses",
   "description": "AI-powered personal expense manager with daily, weekly, monthly, and yearly analytics.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -22,9 +22,9 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
