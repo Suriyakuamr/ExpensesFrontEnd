@@ -26,22 +26,68 @@ import {
   Tag,
   MoreHorizontal,
   Calendar,
+  Coffee,
+  Pizza,
+  Shirt,
+  Car,
+  Bike,
+  Bus,
+  Droplets,
+  Flame,
+  Laptop,
+  Pill,
+  Dumbbell,
+  Scissors,
+  Music,
+  Gamepad2,
+  BookOpen,
+  Gift,
+  Baby,
+  PawPrint,
+  Briefcase,
+  Wrench,
+  Shield,
+  PiggyBank,
+  CreditCard,
 } from "lucide-react";
 
 const ICON_OPTIONS = [
   { key: "fuel", label: "Fuel", Icon: Fuel },
   { key: "utensils", label: "Food", Icon: Utensils },
+  { key: "coffee", label: "Snacks", Icon: Coffee },
+  { key: "pizza", label: "Dining", Icon: Pizza },
   { key: "shopping-cart", label: "Groceries", Icon: ShoppingCart },
   { key: "shopping-bag", label: "Shopping", Icon: ShoppingBag },
+  { key: "shirt", label: "Clothing", Icon: Shirt },
   { key: "plane", label: "Travel", Icon: Plane },
+  { key: "car", label: "Car/Cab", Icon: Car },
+  { key: "bike", label: "Bike", Icon: Bike },
+  { key: "bus", label: "Transit", Icon: Bus },
   { key: "home", label: "Home", Icon: Home },
   { key: "zap", label: "Electric", Icon: Zap },
+  { key: "droplets", label: "Water", Icon: Droplets },
+  { key: "flame", label: "Gas", Icon: Flame },
   { key: "smartphone", label: "Mobile", Icon: Smartphone },
   { key: "wifi", label: "Internet", Icon: Wifi },
+  { key: "laptop", label: "Tech", Icon: Laptop },
   { key: "heart-pulse", label: "Medical", Icon: HeartPulse },
+  { key: "pill", label: "Pharmacy", Icon: Pill },
+  { key: "dumbbell", label: "Gym", Icon: Dumbbell },
+  { key: "scissors", label: "Salon", Icon: Scissors },
   { key: "film", label: "Media", Icon: Film },
+  { key: "music", label: "Music", Icon: Music },
+  { key: "gamepad-2", label: "Gaming", Icon: Gamepad2 },
   { key: "graduation-cap", label: "Education", Icon: GraduationCap },
+  { key: "book-open", label: "Books", Icon: BookOpen },
+  { key: "gift", label: "Gifts", Icon: Gift },
+  { key: "baby", label: "Family", Icon: Baby },
+  { key: "paw-print", label: "Pets", Icon: PawPrint },
+  { key: "briefcase", label: "Work", Icon: Briefcase },
+  { key: "wrench", label: "Repairs", Icon: Wrench },
   { key: "sparkles", label: "Care", Icon: Sparkles },
+  { key: "shield", label: "Insurance", Icon: Shield },
+  { key: "piggy-bank", label: "Savings", Icon: PiggyBank },
+  { key: "credit-card", label: "Bills/EMI", Icon: CreditCard },
   { key: "more-horizontal", label: "Other", Icon: MoreHorizontal },
   { key: "tag", label: "Tag", Icon: Tag },
 ];
@@ -172,14 +218,14 @@ export default function CategoriesPage() {
               {error}
             </div>
           )}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-center">
             <input
               type="text"
               required
               placeholder="Category Name (e.g. Bike Maintenance)"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="flex-1 h-11 border border-slate-300 rounded-xl px-3.5 text-sm"
+              className="w-full h-11 min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <div className="flex gap-2">
               <button
