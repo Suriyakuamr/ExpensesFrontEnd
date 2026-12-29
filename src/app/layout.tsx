@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MyExpenses — Personal Expense Tracker",
-  description: "Track daily expenses, manage categories, import Excel records, and view analytics.",
+  title: "MyExpenses — Smart Personal Finance",
+  description:
+    "Track daily expenses, analyze spending trends, chat with an LLM-powered assistant, and export Excel & Google Sheets reports.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -39,13 +40,28 @@ export const viewport: Viewport = {
   themeColor: "#4f46e5",
 };
 
+const themeInitScript = `
+  try {
+    const t = localStorage.getItem('et_theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        {children}
+      </body>
     </html>
   );
 }

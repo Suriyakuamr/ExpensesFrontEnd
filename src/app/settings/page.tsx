@@ -1,21 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
-import { apiFetch, getStoredUser, setAuth, getToken, UserDto } from "@/lib/api";
+import {
+  apiFetch,
+  AiStatusDto,
+  getStoredUser,
+  getToken,
+  GoogleStatusDto,
+  setAuth,
+  UserDto,
+} from "@/lib/api";
+import { Bot, Cloud, ArrowRight } from "lucide-react";
 
-interface GoogleStatus {
-  configured: boolean;
-  connected: boolean;
-  googleEmail?: string;
-}
-
-export default function SettingsPage() {
+function SettingsPageInner() {
+  const searchParams = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [google, setGoogle] = useState<GoogleStatus | null>(null);
+  const [google, setGoogle] = useState<GoogleStatusDto | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatusDto | null>(null);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -25,8 +32,13 @@ export default function SettingsPage() {
       setName(u.name);
       setEmail(u.email);
     }
-    apiFetch<GoogleStatus>("/api/google/status").then(setGoogle).catch(console.error);
-  }, []);
+    const gParam = searchParams.get("google");
+    if (gParam === "connected") setMsg("Google account connected successfully.");
+    if (gParam === "error") setErr(`Google OAuth error: ${searchParams.get("reason") || "unknown"}`);
+
+    apiFetch<GoogleStatusDto>("/api/google/status").then(setGoogle).catch(() => {});
+    apiFetch<AiStatusDto>("/api/ai/status").then(setAiStatus).catch(() => {});
+  }, [searchParams]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,114 +74,131 @@ export default function SettingsPage() {
     }
   };
 
-  const handleConnectGoogle = async () => {
-    setErr("");
-    try {
-      const res = await apiFetch<{ authUrl: string }>("/api/google/auth-url");
-      window.location.href = res.authUrl;
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Google OAuth not configured");
-    }
-  };
-
-  const handleDisconnectGoogle = async () => {
-    await apiFetch("/api/google/disconnect", { method: "DELETE" });
-    setGoogle((g) => (g ? { ...g, connected: false, googleEmail: undefined } : null));
-  };
-
   return (
-    <AppShell>
-      <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Settings</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Manage your profile, security, AI model status, and Google Workspace connection
+        </p>
+      </div>
+
+      {msg && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm">
+          {msg}
+        </div>
+      )}
+      {err && (
+        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm">
+          {err}
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSaveProfile}
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs"
+      >
+        <h2 className="font-semibold text-slate-900 dark:text-white">Profile Information</h2>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Profile &amp; Settings</h1>
-          <p className="text-sm text-slate-500">Manage your account and Google Workspace OAuth connection</p>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Full Name</label>
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl px-3 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Email</label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl px-3 text-sm"
+          />
+        </div>
+        <button type="submit" className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          Save Profile
+        </button>
+      </form>
+
+      <form
+        onSubmit={handleChangePassword}
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs"
+      >
+        <h2 className="font-semibold text-slate-900 dark:text-white">Change Password</h2>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Current Password</label>
+          <input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl px-3 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">New Password</label>
+          <input
+            type="password"
+            required
+            minLength={6}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl px-3 text-sm"
+          />
+        </div>
+        <button type="submit" className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">
+          Update Password
+        </button>
+      </form>
+
+      {/* AI & Google Integration Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5 shadow-xs">
+          <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm">
+            <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            AI Model Status
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {aiStatus?.configured
+              ? `${aiStatus.provider} (${aiStatus.model})`
+              : "Not configured — set AI_PROVIDER, AI_API_KEY, AI_MODEL on backend."}
+          </p>
+          <Link href="/assistant" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Open AI Assistant <ArrowRight className="w-3 h-3" />
+          </Link>
         </div>
 
-        {msg && <div className="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">{msg}</div>}
-        {err && <div className="p-3 rounded-lg bg-rose-50 text-rose-700 text-sm">{err}</div>}
-
-        <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <h2 className="font-semibold text-slate-800">Profile Information</h2>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5 shadow-xs">
+          <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm">
+            <Cloud className="w-4 h-4 text-emerald-600" />
+            Google Workspace
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-          </div>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold">
-            Save Profile
-          </button>
-        </form>
-
-        <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <h2 className="font-semibold text-slate-800">Change Password</h2>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Current Password</label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">New Password</label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-          </div>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">
-            Update Password
-          </button>
-        </form>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-          <h2 className="font-semibold text-slate-800">Google Workspace Integration (Drive &amp; Sheets)</h2>
-          <p className="text-xs text-slate-500">
-            Connect your Google account via OAuth 2.0 to browse Drive spreadsheets and import them via MCP.
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {google?.connected
+              ? `Connected${google.googleEmail ? ` (${google.googleEmail})` : ""}`
+              : google?.configured
+              ? "Ready to connect"
+              : "OAuth credentials not set on backend"}
           </p>
-          {google?.connected ? (
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-emerald-700 font-medium">
-                Connected {google.googleEmail ? `(${google.googleEmail})` : ""}
-              </span>
-              <button
-                onClick={handleDisconnectGoogle}
-                className="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 text-sm"
-              >
-                Disconnect
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={handleConnectGoogle}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
-            >
-              Connect Google Account
-            </button>
-          )}
+          <Link href="/google" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+            Manage Integration <ArrowRight className="w-3 h-3" />
+          </Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <AppShell>
+      <Suspense fallback={<div className="text-sm text-slate-400">Loading settings...</div>}>
+        <SettingsPageInner />
+      </Suspense>
     </AppShell>
   );
 }
